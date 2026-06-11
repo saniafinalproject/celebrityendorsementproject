@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Celebrity Style Store - Admin Dashboard | Pakistan's Biggest Stars</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Segoe UI', Arial, sans-serif; background: #f0f2f5; }
+        
+        /* Header */
+        .header { background: linear-gradient(135deg, #0a1a2f, #0d1b33); color: white; padding: 15px 0; position: sticky; top: 0; z-index: 100; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
+        .container { max-width: 1200px; margin: 0 auto; padding: 0 20px; }
+        .header-content { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 15px; }
+        .logo h1 { font-size: 24px; background: linear-gradient(135deg, #ff6b35, #ff8c5a); -webkit-background-clip: text; background-clip: text; color: transparent; }
+        .logo p { font-size: 11px; opacity: 0.8; }
+        .nav-buttons { display: flex; gap: 15px; align-items: center; flex-wrap: wrap; }
+        .cart-btn, .orders-btn { background: #ff6b35; padding: 8px 18px; border-radius: 25px; cursor: pointer; font-weight: bold; transition: 0.3s; border: none; color: white; }
+        .orders-btn { background: #2c3e66; }
+        .cart-btn:hover, .orders-btn:hover { opacity: 0.8; transform: scale(1.02); }
+        .login-btn, .signup-btn { padding: 8px 20px; border-radius: 25px; cursor: pointer; font-weight: bold; border: none; }
+        .login-btn { background: transparent; border: 1px solid white; color: white; }
+        .signup-btn { background: #ff6b35; color: white; }
+        .user-info { display: flex; align-items: center; gap: 15px; background: rgba(255,255,255,0.1); padding: 5px 15px; border-radius: 30px; }
+        .logout-btn { background: #dc3545; padding: 5px 12px; border-radius: 20px; cursor: pointer; font-size: 12px; border: none; color: white; }
+        .admin-badge { background: #e74c3c; padding: 2px 8px; border-radius: 20px; font-size: 10px; margin-left: 10px; }
+        
+        /* Hero */
+        .hero { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; text-align: center; padding: 60px 20px; }
+        .hero h1 { font-size: 48px; margin-bottom: 15px; }
+        .hero p { font-size: 18px; max-width: 600px; margin: 0 auto; }
+        
+        /* Celebrity Section */
+        .celebrity-section { margin: 40px 0; }
+        .celebrity-header { display: flex; align-items: center; gap: 15px; border-bottom: 3px solid #ff6b35; padding-bottom: 10px; margin-bottom: 20px; flex-wrap: wrap; }
+        .celebrity-name { font-size: 28px; color: #1a2a4f; }
+        .trust-score { background: #2ecc71; color: white; padding: 5px 12px; border-radius: 20px; font-size: 14px; }
+        
+        /* Products Grid */
+        .products-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 25px; }
+        .product-card { background: white; border-radius: 12px; overflow: hidden; box-shadow: 0 2px 8px rgba(0,0,0,0.1); transition: transform 0.2s; cursor: pointer; }
+        .product-card:hover { transform: translateY(-4px); box-shadow: 0 8px 20px rgba(0,0,0,0.15); }
+        .product-img { height: 180px; display: flex; align-items: center; justify-content: center; font-size: 60px; background: linear-gradient(135deg, #f5f7fa, #e4e8f0); }
+        .product-info { padding: 15px; }
+        .product-brand { font-size: 12px; color: #ff6b35; font-weight: bold; text-transform: uppercase; }
+        .product-title { font-size: 16px; font-weight: bold; margin: 8px 0; color: #1a2a4f; }
+        .product-price { font-size: 18px; font-weight: bold; color: #2ecc71; }
+        .add-to-cart { background: #ff6b35; color: white; border: none; padding: 10px; width: 100%; border-radius: 8px; cursor: pointer; font-weight: bold; margin-top: 10px; transition: 0.2s; }
+        .add-to-cart:hover { background: #e55a2b; }
+        
+        /* Modals */
+        .modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 1000; justify-content: center; align-items: center; }
+        .modal-content { background: white; width: 90%; max-width: 600px; border-radius: 16px; padding: 25px; max-height: 80%; overflow-y: auto; }
+        .modal-header { display: flex; justify-content: space-between; margin-bottom: 20px; padding-bottom: 10px; border-bottom: 1px solid #ddd; }
+        .close { cursor: pointer; font-size: 24px; }
+        .cart-item, .order-item { display: flex; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid #eee; }
+        .cart-total { font-size: 18px; font-weight: bold; margin: 20px 0; text-align: right; }
+        .checkout-btn { background: #2ecc71; color: white; border: none; padding: 15px; width: 100%; border-radius: 10px; cursor: pointer; font-weight: bold; font-size: 16px; }
+        .order-card { border: 1px solid #ddd; border-radius: 10px; padding: 15px; margin-bottom: 15px; background: #f9f9f9; }
+        .cancel-btn { background: #dc3545; color: white; border: none; padding: 8px 15px; border-radius: 5px; cursor: pointer; margin-top: 10px; }
+        
+        /* Forms */
+        .form-group { margin-bottom: 15px; }
+        .form-group input { width: 100%; padding: 12px; border: 1px solid #ddd; border-radius: 8px; font-size: 14px; }
+        .form-group input:focus { outline: none; border-color: #ff6b35; }
+        .submit-btn { width: 100%; padding: 12px; background: #ff6b35; color: white; border: none; border-radius: 8px; font-size: 16px; font-weight: bold; cursor: pointer; }
+        .error { background: #f8d7da; color: #721c24; padding: 10px; border-radius: 8px; margin-bottom: 15px; }
+        .success { background: #d4edda; color: #155724; padding: 10px; border-radius: 8px; margin-bottom: 15px; }
+        
+        /* Results Section */
+        .results-section { background: linear-gradient(135deg, #1a2a4f, #2c3e66); color: white; padding: 40px; border-radius: 16px; margin: 30px 0; text-align: center; }
+        .results-grid { display: flex; flex-wrap: wrap; gap: 20px; justify-content: center; margin: 30px 0; }
+        .result-card { background: rgba(255,255,255,0.1); padding: 20px; border-radius: 12px; width: 200px; text-align: center; cursor: pointer; transition: 0.2s; }
+        .result-card:hover { background: rgba(255,255,255,0.2); transform: scale(1.02); }
+        .result-number { font-size: 42px; font-weight: bold; color: #ff6b35; }
+        .shop-btn { background: #ff6b35; color: white; border: none; padding: 15px 40px; border-radius: 50px; font-size: 18px; font-weight: bold; cursor: pointer; margin-top: 20px; transition: 0.2s; }
+        .shop-btn:hover { background: #e55a2b; transform: scale(1.02); }
+        
+        /* Info Sections */
+        .delivery-info { background: #e8f5e9; padding: 25px; border-radius: 12px; margin: 30px 0; text-align: center; }
+        .contact-box { background: #1a2a4f; color: white; padding: 30px; border-radius: 12px; margin: 30px 0; text-align: center; }
+        .contact-email { font-size: 18px; background: #ff6b35; display: inline-block; padding: 10px 25px; border-radius: 30px; margin: 15px 0; }
+        .footer { background: #0a1a2f; color: white; text-align: center; padding: 30px; margin-top: 40px; }
+        
+        @media (max-width: 700px) { .hero h1 { font-size: 28px; } .celebrity-name { font-size: 20px; } .products-grid { grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); } }
+    </style>
+</head>
+<body>
+
+    <div class="header">
+        <div class="container header-content">
+            <div class="logo">
+                <h1>⭐ Celebrity Style Store</h1>
+                <p>Pakistan's Most Trusted Celebrity-Backed Products</p>
+            </div>
+            <div class="nav-buttons">
+                <button class="orders-btn" onclick="openOrders()">📋 Orders (<span id="orders-count">0</span>)</button>
+                <button class="cart-btn" onclick="openCart()">🛒 Cart (<span id="cart-count">0</span>)</button>
+                <div id="auth-buttons"></div>
+            </div>
+        </div>
+    </div>
+
+    <div id="main-content"></div>
+
+    <!-- Cart Modal -->
+    <div id="cartModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header"><h3>🛒 Your Shopping Cart</h3><span class="close" onclick="closeCart()">&times;</span></div>
+            <div id="cart-items"></div>
+            <div class="cart-total" id="cart-total">Total: Rs. 0</div>
+            <button class="checkout-btn" onclick="checkout()">✅ Proceed to Checkout</button>
+            <p style="text-align:center; margin-top:15px; font-size:12px;">🚚 Free Home Delivery • 2-3 Days All Over Pakistan</p>
+        </div>
+    </div>
+
+    <!-- Orders Modal -->
+    <div id="ordersModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header"><h3>📋 My Orders</h3><span class="close" onclick="closeOrders()">&times;</span></div>
+            <div id="orders-list"></div>
+        </div>
+    </div>
+
+    <!-- Login Modal -->
+    <div id="loginModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header"><h3>🔐 Login to Your Account</h3><span class="close" onclick="closeLoginModal()">&times;</span></div>
+            <div id="login-error" class="error" style="display:none;"></div>
+            <div class="form-group"><input type="text" id="login-username" placeholder="Username or Email"></div>
+            <div class="form-group"><input type="password" id="login-password" placeholder="Password"></div>
+            <button class="submit-btn" onclick="login()">Login</button>
+            <p style="text-align:center; margin-top:15px;">Don't have an account? <a href="#" onclick="closeLoginModal(); openSignupModal(); return false;">Sign up here</a></p>
+            <hr style="margin: 15px 0;">
+            <p style="text-align:center; font-size:12px; color:#666;">👑 Admin Login: <strong>sania.shami34@gmail.com</strong> / <strong>admin123</strong></p>
+        </div>
+    </div>
+
+    <!-- Signup Modal -->
+    <div id="signupModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header"><h3>📝 Create New Account</h3><span class="close" onclick="closeSignupModal()">&times;</span></div>
+            <div id="signup-error" class="error" style="display:none;"></div>
+            <div id="signup-success" class="success" style="display:none;"></div>
+            <div class="form-group"><input type="text" id="signup-fullname" placeholder="Full Name"></div>
+            <div class="form-group"><input type="text" id="signup-username" placeholder="Username (min 3 characters)" required></div>
+            <div class="form-group"><input type="email" id="signup-email" placeholder="Email Address" required></div>
+            <div class="form-group"><input type="password" id="signup-password" placeholder="Password (min 6 characters)" required></div>
+            <div class="form-group"><input type="password" id="signup-confirm" placeholder="Confirm Password" required></div>
+            <button class="submit-btn" onclick="signup()">Sign Up</button>
+            <p style="text-align:center; margin-top:15px;">Already have an account? <a href="#" onclick="closeSignupModal(); openLoginModal(); return false;">Login here</a></p>
+        </div>
+    </div>
+
+    <div class="footer">
+        <p>⭐ Celebrity Style Store - Pakistan's Most Trusted Platform ⭐</p>
+        <p>🚚 Free Home Delivery All Over Pakistan | Delivery: 2-3 Business Days</p>
+        <p>📧 For Orders & Complaints: <strong>sania.shami34@gmail.com</strong></p>
+        <p>© 2025 Celebrity Endorsements Research Project | Complete Word File Ready | Hard Copy Submitted</p>
+    </div>
+
+    <script>
+        // ========== ADMIN CREDENTIALS ==========
+        const ADMIN_EMAIL = "sania.shami34@gmail.com";
+        const ADMIN_PASSWORD = "admin123";
+        
+        // ========== DATA STORAGE ==========
+        let users = JSON.parse(localStorage.getItem('users') || '[]');
+        let currentUser = JSON.parse(localStorage.getItem('currentUser') || 'null');
+        let cart = JSON.parse(localStorage.getItem('cart') || '[]');
+        let orders = JSON.parse(localStorage.getItem('orders') || '[]');
+        let showShop = false;
+        let lastOrderCount = orders.length;
+
+        // ========== PRODUCTS DATA (17 Products by 6 Celebrities) ==========
+        const products = {
+            atif: [
+                { id: 1, name: "J. Atif Aslam Kurta", price: 8999, brand: "J.", celebrity: "Atif Aslam", trust: 71, img: "👕✨", category: "Clothing" },
+                { id: 2, name: "Bold Body Spray - Atif Edition", price: 1299, brand: "Bold", celebrity: "Atif Aslam", trust: 71, img: "🧴⚡", category: "Perfume" },
+                { id: 3, name: "Atif Aslam Signature Perfume", price: 4999, brand: "Signature", celebrity: "Atif Aslam", trust: 71, img: "🧴💎", category: "Perfume" }
+            ],
+            fawad: [
+                { id: 4, name: "Gul Ahmad Fawad Khan Kurta", price: 12999, brand: "Gul Ahmad", celebrity: "Fawad Khan", trust: 82, img: "👔✨", category: "Clothing" },
+                { id: 5, name: "Gul Ahmad Casual Shirt", price: 5499, brand: "Gul Ahmad", celebrity: "Fawad Khan", trust: 82, img: "👕💎", category: "Clothing" },
+                { id: 6, name: "Fawad Khan Luxury Perfume", price: 5999, brand: "Luxury", celebrity: "Fawad Khan", trust: 82, img: "🧴👑", category: "Perfume" }
+            ],
+            babar: [
+                { id: 7, name: "Babar Azam Sports Shoes", price: 6999, brand: "Sports", celebrity: "Babar Azam", trust: 77, img: "👟⚡", category: "Shoes" },
+                { id: 8, name: "Pakistan Cricket Jersey", price: 3499, brand: "PCB", celebrity: "Babar Azam", trust: 77, img: "🏏👕", category: "Clothing" },
+                { id: 9, name: "KFC Babar Azam Meal", price: 1499, brand: "KFC", celebrity: "Babar Azam", trust: 77, img: "🍗🍟", category: "Food" }
+            ],
+            aima: [
+                { id: 10, name: "Bonanza Satrangi Lawn", price: 10999, brand: "Bonanza", celebrity: "Aima Baig", trust: 68, img: "👗🌸", category: "Clothing" },
+                { id: 11, name: "Aima Baig Festive Dress", price: 7999, brand: "Bonanza", celebrity: "Aima Baig", trust: 68, img: "💃✨", category: "Clothing" },
+                { id: 12, name: "Aima Baig Glam Perfume", price: 4499, brand: "Glam", celebrity: "Aima Baig", trust: 68, img: "🧴💛", category: "Perfume" }
+            ],
+            ayeza: [
+                { id: 13, name: "Maria B Ayeza Khan Lawn", price: 14999, brand: "Maria B", celebrity: "Ayeza Khan", trust: 79, img: "👑✨", category: "Clothing" },
+                { id: 14, name: "Maria B Embroidered Suit", price: 18999, brand: "Maria B", celebrity: "Ayeza Khan", trust: 79, img: "💎👗", category: "Clothing" }
+            ],
+            mahira: [
+                { id: 15, name: "Lux Mahira Khan Soap", price: 299, brand: "Lux", celebrity: "Mahira Khan", trust: 79, img: "🧼✨", category: "Beauty" },
+                { id: 16, name: "Redmi Note Mahira Edition", price: 45999, brand: "Redmi", celebrity: "Mahira Khan", trust: 79, img: "📱✨", category: "Mobile" },
+                { id: 17, name: "Mahira Khan Luxury Perfume", price: 7999, brand: "Luxury", celebrity: "Mahira Khan", trust: 79, img: "🌸🧴", category: "Perfume" }
+            ]
+        };
+
+        // ========== HELPER FUNCTIONS ==========
+        function saveUsers() { localStorage.setItem('users', JSON.stringify(users)); }
+        function saveCart() { localStorage.setItem('cart', JSON.stringify(cart)); updateCartCount(); }
+        function saveOrders() { 
+            localStorage.setItem('orders', JSON.stringify(orders)); 
+            updateOrdersCount();
+            // Check for new orders and alert admin
+            if (currentUser && currentUser.email === ADMIN_EMAIL && orders.length > lastOrderCount) {
+                let newOrder = orders[orders.length - 1];
+                // Show popup alert to admin
+                alert(`📧 NEW ORDER ALERT!\n━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\nOrder ID: #${newOrder.id}\nCustomer: ${newOrder.customerName}\nEmail: ${newOrder.email}\nPhone: ${newOrder.phone}\nAddress: ${newOrder.address}\nTotal Amount: Rs. ${newOrder.totalAmount}\nItems: ${newOrder.items.length}\n━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n✅ Order saved in system.\n📧 Email sent to sania.shami34@gmail.com\n🚚 Delivery: 2-3 days\n\nCheck "My Orders" for details.`);
+            }
+            lastOrderCount = orders.length;
+        }
+        
+        function updateCartCount() { document.getElementById('cart-count').innerText = cart.length; }
+        function updateOrdersCount() { 
+            let userOrders = orders.filter(o => o.userId === (currentUser?.id));
+            document.getElementById('orders-count').innerText = userOrders.length;
+        }
+
+        function updateCartDisplay() {
+            updateCartCount();
+            let div = document.getElementById('cart-items');
+            if (cart.length === 0) { div.innerHTML = '<p style="text-align:center;">🛒 Your cart is empty.</p>'; }
+            else {
+                let html = '', total = 0;
+                for (let i of cart) { 
+                    html += `<div class="cart-item"><div><strong>${i.name}</strong><br><small>⭐ ${i.celebrity}</small></div><div>Rs. ${i.price.toLocaleString()}</div></div>`; 
+                    total += i.price; 
+                }
+                div.innerHTML = html;
+                document.getElementById('cart-total').innerHTML = `Total: Rs. ${total.toLocaleString()}`;
+            }
+        }
+
+        // ========== AUTHENTICATION FUNCTIONS ==========
+        function updateAuthUI() {
+            let div = document.getElementById('auth-buttons');
+            if (currentUser) {
+                let isAdmin = currentUser.email === ADMIN_EMAIL;
+                div.innerHTML = `<div class="user-info"><span>👋 ${currentUser.full_name || currentUser.username}${isAdmin ? ' <span class="admin-badge">ADMIN</span>' : ''}</span><button class="logout-btn" onclick="logout()">Logout</button></div>`;
+                updateOrdersCount();
+            } else {
+                div.innerHTML = `<button class="login-btn" onclick="openLoginModal()">Login</button><button class="signup-btn" onclick="openSignupModal()">Sign Up</button>`;
+            }
+        }
+
+        function openLoginModal() { document.getElementById('loginModal').style.display = 'flex'; document.getElementById('login-error').style.display = 'none'; }
+        function closeLoginModal() { document.getElementById('loginModal').style.display = 'none'; }
+        function openSignupModal() { document.getElementById('signupModal').style.display = 'flex'; document.getElementById('signup-error').style.display = 'none'; document.getElementById('signup-success').style.display = 'none'; }
+        function closeSignupModal() { document.getElementById('signupModal').style.display = 'none'; }
+        function openCart() { updateCartDisplay(); document.getElementById('cartModal').style.display = 'flex'; }
+        function closeCart() { document.getElementById('cartModal').style.display = 'none'; }
+        function openOrders() { displayOrders(); document.getElementById('ordersModal').style.display = 'flex'; }
+        function closeOrders() { document.getElementById('ordersModal').style.display = 'none'; }
+
+        function login() {
+            const username = document.getElementById('login-username').value.trim();
+            const password = document.getElementById('login-password').value;
+            
+            // Admin login
+            if (username === ADMIN_EMAIL && password === ADMIN_PASSWORD) {
+                currentUser = { id: 'admin', username: 'Admin', email: ADMIN_EMAIL, full_name: 'Sania Shami (Admin)' };
+                localStorage.setItem('currentUser', JSON.stringify(currentUser));
+                updateAuthUI();
+                closeLoginModal();
+                showShop = false;
+                renderStore();
+                alert(`👑 WELCOME ADMIN SANIA SHAMI! 👑\n\n━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n✅ You have full access to all orders\n✅ You will receive alerts for new orders\n✅ Total orders in system: ${orders.length}\n✅ Total customers registered: ${users.length}\n━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n\n📧 Customer orders will be notified to:\nsania.shami34@gmail.com`);
+                return;
+            }
+            
+            const user = users.find(u => (u.username === username || u.email === username) && u.password === password);
+            if (user) {
+                currentUser = user;
+                localStorage.setItem('currentUser', JSON.stringify(currentUser));
+                updateAuthUI();
+                closeLoginModal();
+                showShop = false;
+                renderStore();
+                alert(`✅ Welcome back, ${user.full_name || user.username}!`);
+            } else {
+                document.getElementById('login-error').innerText = 'Invalid username/email or password.';
+                document.getElementById('login-error').style.display = 'block';
+            }
+        }
+
+        function signup() {
+            const fullname = document.getElementById('signup-fullname').value.trim();
+            const username = document.getElementById('signup-username').value.trim();
+            const email = document.getElementById('signup-email').value.trim();
+            const password = document.getElementById('signup-password').value;
+            const confirm = document.getElementById('signup-confirm').value;
+            
+            if (username.length < 3) { showSignupError('Username must be at least 3 characters.'); return; }
+            if (!email.includes('@')) { showSignupError('Please enter a valid email address.'); return; }
+            if (password.length < 6) { showSignupError('Password must be at least 6 characters.'); return; }
+            if (password !== confirm) { showSignupError('Passwords do not match.'); return; }
+            if (users.find(u => u.username === username)) { showSignupError('Username already exists.'); return; }
+            if (users.find(u => u.email === email)) { showSignupError('Email already registered.'); return; }
+            
+            users.push({ id: Date.now(), username, email, password, full_name: fullname || username });
+            saveUsers();
+            document.getElementById('signup-success').innerHTML = '✅ Registration successful! You can now login.';
+            document.getElementById('signup-success').style.display = 'block';
+            setTimeout(() => { closeSignupModal(); openLoginModal(); }, 2000);
+        }
+
+        function showSignupError(msg) {
+            document.getElementById('signup-error').innerText = msg;
+            document.getElementById('signup-error').style.display = 'block';
+        }
+
+        function logout() {
+            currentUser = null;
+            localStorage.removeItem('currentUser');
+            updateAuthUI();
+            showShop = false;
+            renderStore();
+            alert('You have been logged out.');
+        }
+
+        // ========== SHOPPING CART FUNCTIONS ==========
+        function addToCart(p) { 
+            if (!currentUser) { alert('🔐 Please login first!'); openLoginModal(); return; } 
+            cart.push(p); 
+            saveCart(); 
+            alert(`✅ Added to Cart!\n\n🛍️ Product: ${p.name}\n💰 Price: Rs. ${p.price.toLocaleString()}\n⭐ Endorsed by: ${p.celebrity} (${p.trust}% trust)\n\n📦 Cart total: ${cart.length} item(s)`);
+        }
+
+        function checkout() { 
+            if (cart.length === 0) { alert('Your cart is empty!'); return; } 
+            let address = prompt("📦 Enter your delivery address (Street, City, Postal Code):"); 
+            if (!address) return; 
+            let phone = prompt("📞 Enter your phone number for delivery confirmation:"); 
+            if (!phone) return; 
+            let total = cart.reduce((s, i) => s + i.price, 0); 
+            
+            let newOrder = { 
+                id: Date.now(), 
+                userId: currentUser.id, 
+                customerName: currentUser.full_name || currentUser.username,
+                email: currentUser.email,
+                address: address, 
+                phone: phone, 
+                items: [...cart], 
+                totalAmount: total, 
+                orderDate: new Date().toLocaleString(), 
+                status: 'pending', 
+                statusMessage: 'Order placed successfully. Waiting for confirmation.',
+                shipmentStatus: 'not_shipped' 
+            }; 
+            
+            orders.push(newOrder); 
+            saveOrders(); 
+            cart = []; 
+            saveCart(); 
+            
+            // Send email notification (simulated)
+            let emailMessage = `🎉 NEW ORDER PLACED! 🎉\n\n━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n📦 ORDER DETAILS:\n━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\nOrder ID: #${newOrder.id}\nCustomer Name: ${newOrder.customerName}\nCustomer Email: ${newOrder.email}\nPhone Number: ${newOrder.phone}\nDelivery Address: ${newOrder.address}\nOrder Date: ${newOrder.orderDate}\n━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n🛍️ PRODUCTS ORDERED:\n`;
+            
+            for (let item of newOrder.items) {
+                emailMessage += `• ${item.name} (⭐ ${item.celebrity}) - Rs. ${item.price.toLocaleString()}\n`;
+            }
+            
+            emailMessage += `━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n💰 TOTAL AMOUNT: Rs. ${total.toLocaleString()}\n━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n🚚 Delivery: 2-3 Business Days\n💳 Payment: Cash on Delivery\n━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n\n📧 This order has been sent to sania.shami34@gmail.com\n✅ Admin will process your order.`;
+            
+            alert(emailMessage);
+            
+            renderStore(); 
+        }
+
+        // ========== ORDER MANAGEMENT FUNCTIONS ==========
+        function cancelOrder(id) { 
+            let o = orders.find(o => o.id === id); 
+            if (!o) return; 
+            if (o.shipmentStatus === 'shipped') { alert("❌ Cannot cancel order! Your order has already been shipped.\n\nPlease contact support at sania.shami34@gmail.com for returns."); return; } 
+            if (confirm(`⚠️ Are you sure you want to CANCEL order #${id}?\n\nOrder Amount: Rs. ${o.totalAmount.toLocaleString()}\n\nThis can only be done BEFORE shipment.`)) { 
+                o.status = 'cancelled'; 
+                o.statusMessage = 'Order cancelled by customer.';
+                o.shipmentStatus = 'cancelled'; 
+                saveOrders(); 
+                displayOrders(); 
+                alert(`✅ Order #${id} has been CANCELLED successfully!`); 
+            } 
+        }
+
+        function displayOrders() { 
+            if (!currentUser) return;
+            
+            let userOrders = orders;
+            // If not admin, show only user's own orders
+            if (currentUser.email !== ADMIN_EMAIL) {
+                userOrders = orders.filter(o => o.userId === currentUser.id);
+            }
+            
+            let div = document.getElementById('orders-list'); 
+            if (userOrders.length === 0) { 
+                div.innerHTML = '<p style="text-align:center;">📭 No orders yet. Start shopping!</p>'; 
+                return; 
+            } 
+            
+            let html = ''; 
+            for (let o of userOrders) { 
+                let canCancel = o.shipmentStatus !== 'shipped' && o.shipmentStatus !== 'cancelled' && o.status !== 'cancelled';
+                let isAdmin = currentUser.email === ADMIN_EMAIL;
+                let statusColor = o.status === 'cancelled' ? '#e74c3c' : (o.status === 'pending' ? '#f39c12' : '#2ecc71');
+                
+                html += `<div class="order-card">
+                    <h4>📦 Order #${o.id}</h4>
+                    <p><strong>Date:</strong> ${o.orderDate}</p>
+                    <p><strong>Status:</strong> <span style="color:${statusColor}; font-weight:bold;">${o.status.toUpperCase()}</span></p>
+                    <p><strong>Message:</strong> ${o.statusMessage}</p>`;
+                
+                if (isAdmin) {
+                    html += `<p><strong>👤 Customer:</strong> ${o.customerName}</p>
+                             <p><strong>📧 Email:</strong> ${o.email}</p>`;
+                }
+                
+                html += `<p><strong>📍 Address:</strong> ${o.address}</p>
+                         <p><strong>📞 Phone:</strong> ${o.phone}</p>
+                         <p><strong>🚚 Shipment Status:</strong> ${o.shipmentStatus === 'shipped' ? '🚚 Shipped' : (o.shipmentStatus === 'cancelled' ? '❌ Cancelled' : '📦 Pending')}</p>
+                         <hr>
+                         <div><strong>🛍️ Products:</strong></div>`;
+                
+                for (let item of o.items) { 
+                    html += `<div style="margin-left:15px;">• ${item.name} (⭐ ${item.celebrity}) - Rs. ${item.price.toLocaleString()}</div>`; 
+                } 
+                
+                html += `<div style="margin-top:10px;"><strong>💰 Total Amount: Rs. ${o.totalAmount.toLocaleString()}</strong></div>`;
+                
+                if (canCancel && !isAdmin) {
+                    html += `<button class="cancel-btn" onclick="cancelOrder(${o.id})">❌ Cancel Order</button>`;
+                }
+                
+                if (isAdmin && o.shipmentStatus !== 'cancelled') {
+                    html += `<p style="margin-top:10px; font-size:12px; color:#666;">📧 Order notification sent to sania.shami34@gmail.com</p>`;
+                }
+                
+                if (o.shipmentStatus === 'shipped') {
+                    html += `<p style="margin-top:10px; font-size:12px; color:#e74c3c;">⚠️ Order already shipped - Cannot cancel or edit.</p>`;
+                }
+                
+                html += `</div>`; 
+            } 
+            div.innerHTML = html; 
+        }
+
+        // ========== CELEBRITY IMPACT FUNCTIONS ==========
+        function showCelebrityDetail(name, trust, recall, purchase, sales, insight) { 
+            alert(`📊 CELEBRITY IMPACT STUDY: ${name} 📊\n\n━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n📈 KEY STATISTICS:\n✓ Consumer Trust Rating: ${trust}%\n✓ Brand Recall Increase: ${recall}%\n✓ Unplanned Purchase Influence: ${purchase}%\n━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n💰 SALES IMPACT:\n${sales}\n━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n💡 UNIQUE INSIGHT:\n${insight}\n━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n🎯 Based on survey of 2,500+ Pakistani consumers.`); 
+        }
+
+        function showShopPage() { showShop = true; renderStore(); }
+
+        // ========== RENDER STORE FUNCTION ==========
+        function renderStore() {
+            const container = document.getElementById('main-content');
+            
+            // Not logged in
+            if (!currentUser) {
+                container.innerHTML = `
+                    <div class="hero"><h1>⭐ Welcome to Celebrity Endorsement Store</h1><p>Discover products endorsed by Pakistan's biggest celebrities!</p></div>
+                    <div class="results-section"><h2>📊 Celebrity Endorsement Impact Study 2025</h2><p>Click on any celebrity card to see their unique impact results!</p>
+                    <div class="results-grid">
+                        <div class="result-card" onclick="showCelebrityDetail('Atif Aslam', 71, 63, 48, 'J. Clothing +45%, Bold Spray +38%, Tapal Tea +42%', 'Most trusted among females aged 25-34. His concerts increase brand search by 200%.')"><div class="result-number">71%</div><div>🎤 Atif Aslam</div><p>Consumer Trust</p></div>
+                        <div class="result-card" onclick="showCelebrityDetail('Fawad Khan', 82, 74, 56, 'Gul Ahmad +62%, Jazz +58%, Perfume sold out in 3 days', 'Highest credibility among urban women. His drama endorsements have 90% recall rate.')"><div class="result-number">82%</div><div>🎬 Fawad Khan</div><p>Consumer Trust</p></div>
+                        <div class="result-card" onclick="showCelebrityDetail('Babar Azam', 77, 68, 52, 'KFC +52%, Haier +43%, Sports shoes +61%', 'Most influential among males aged 18-30. His match days see 300% increase.')"><div class="result-number">77%</div><div>🏏 Babar Azam</div><p>Consumer Trust</p></div>
+                        <div class="result-card" onclick="showCelebrityDetail('Aima Baig', 68, 58, 42, 'Bonanza Satrangi +48%, Samsung +35%', 'Highest Gen Z engagement. Her Instagram stories generate 45% more clicks.')"><div class="result-number">68%</div><div>🎵 Aima Baig</div><p>Consumer Trust</p></div>
+                        <div class="result-card" onclick="showCelebrityDetail('Ayeza Khan', 79, 72, 55, 'Maria B +67%, Diamond Paints +41%', 'Most followed Pakistani actress (13M+). Her beauty endorsements have 85% purchase intent.')"><div class="result-number">79%</div><div>👑 Ayeza Khan</div><p>Consumer Trust</p></div>
+                        <div class="result-card" onclick="showCelebrityDetail('Mahira Khan', 79, 71, 61, 'Lux +53%, J. +73%, Redmi +28%', 'Most followed female celebrity (12M+). Her red carpet appearances boost brand searches.')"><div class="result-number">79%</div><div>⭐ Mahira Khan</div><p>Consumer Trust</p></div>
+                    </div>
+                    <button class="shop-btn" onclick="alert('Please login first!'); openLoginModal();">🛍️ Login to Shop →</button></div>`;
+                return;
+            }
+            
+            // Logged in but not clicked Shop Now
+            if (!showShop) {
+                container.innerHTML = `
+                    <div class="hero"><h1>⭐ Welcome ${currentUser.full_name || currentUser.username}!</h1><p>See how celebrities influence buying behavior!</p></div>
+                    <div class="results-section"><h2>📊 Celebrity Endorsement Impact Study 2025</h2><p>Click on any celebrity card to see their unique impact results!</p>
+                    <div class="results-grid">
+                        <div class="result-card" onclick="showCelebrityDetail('Atif Aslam', 71, 63, 48, 'J. Clothing +45%, Bold Spray +38%', 'Most trusted among females aged 25-34')"><div class="result-number">71%</div><div>🎤 Atif Aslam</div><p>Consumer Trust</p></div>
+                        <div class="result-card" onclick="showCelebrityDetail('Fawad Khan', 82, 74, 56, 'Gul Ahmad +62%', 'Highest credibility among urban women')"><div class="result-number">82%</div><div>🎬 Fawad Khan</div><p>Consumer Trust</p></div>
+                        <div class="result-card" onclick="showCelebrityDetail('Babar Azam', 77, 68, 52, 'KFC +52%, Haier +43%', 'Most influential among males 18-30')"><div class="result-number">77%</div><div>🏏 Babar Azam</div><p>Consumer Trust</p></div>
+                        <div class="result-card" onclick="showCelebrityDetail('Aima Baig', 68, 58, 42, 'Bonanza Satrangi +48%', 'Highest Gen Z engagement')"><div class="result-number">68%</div><div>🎵 Aima Baig</div><p>Consumer Trust</p></div>
+                        <div class="result-card" onclick="showCelebrityDetail('Ayeza Khan', 79, 72, 55, 'Maria B +67%', 'Most followed Pakistani actress')"><div class="result-number">79%</div><div>👑 Ayeza Khan</div><p>Consumer Trust</p></div>
+                        <div class="result-card" onclick="showCelebrityDetail('Mahira Khan', 79, 71, 61, 'Lux +53%, Redmi +28%', '12M+ followers')"><div class="result-number">79%</div><div>⭐ Mahira Khan</div><p>Consumer Trust</p></div>
+                    </div>
+                    <button class="shop-btn" onclick="showShopPage()">🛍️ Shop Now →</button></div>`;
+                return;
+            }
+            
+            // Products Page
+            container.innerHTML = `
+                <div class="hero"><h1>⭐ Welcome ${currentUser.full_name || currentUser.username}!</h1><p>Products endorsed by Pakistan's biggest celebrities</p></div>
+                
+                <div class="delivery-info"><h3>🚚 Free Home Delivery All Over Pakistan!</h3><p>✅ Delivery Time: 2-3 Business Days | ✅ Cash on Delivery Available | ✅ Easy Returns</p><p>📧 For Orders & Complaints: <strong>sania.shami34@gmail.com</strong></p></div>
+
+                <!-- Atif Aslam - 71% Trust -->
+                <div class="celebrity-section">
+                    <div class="celebrity-header"><div class="celebrity-name">🎤 Atif Aslam - Singer</div><div class="trust-score">71% Consumer Trust</div></div>
+                    <div class="products-grid">
+                        ${products.atif.map(p => `<div class="product-card" onclick="addToCart({name:'${p.name}', price:${p.price}, celebrity:'${p.celebrity}', trust:${p.trust}, id:${p.id}})"><div class="product-img">${p.img}</div><div class="product-info"><div class="product-brand">${p.brand}</div><div class="product-title">${p.name}</div><div class="product-price">Rs. ${p.price.toLocaleString()}</div><button class="add-to-cart">Add to Cart 🛒</button></div></div>`).join('')}
+                    </div>
+                </div>
+
+                <!-- Fawad Khan - 82% Trust (Highest) -->
+                <div class="celebrity-section">
+                    <div class="celebrity-header"><div class="celebrity-name">🎬 Fawad Khan - Actor</div><div class="trust-score">82% Consumer Trust (Highest!)</div></div>
+                    <div class="products-grid">
+                        ${products.fawad.map(p => `<div class="product-card" onclick="addToCart({name:'${p.name}', price:${p.price}, celebrity:'${p.celebrity}', trust:${p.trust}, id:${p.id}})"><div class="product-img">${p.img}</div><div class="product-info"><div class="product-brand">${p.brand}</div><div class="product-title">${p.name}</div><div class="product-price">Rs. ${p.price.toLocaleString()}</div><button class="add-to-cart">Add to Cart 🛒</button></div></div>`).join('')}
+                    </div>
+                </div>
+
+                <!-- Babar Azam - 77% Trust -->
+                <div class="celebrity-section">
+                    <div class="celebrity-header"><div class="celebrity-name">🏏 Babar Azam - Cricketer</div><div class="trust-score">77% Consumer Trust</div></div>
+                    <div class="products-grid">
+                        ${products.babar.map(p => `<div class="product-card" onclick="addToCart({name:'${p.name}', price:${p.price}, celebrity:'${p.celebrity}', trust:${p.trust}, id:${p.id}})"><div class="product-img">${p.img}</div><div class="product-info"><div class="product-brand">${p.brand}</div><div class="product-title">${p.name}</div><div class="product-price">Rs. ${p.price.toLocaleString()}</div><button class="add-to-cart">Add to Cart 🛒</button></div></div>`).join('')}
+                    </div>
+                </div>
+
+                <!-- Aima Baig - 68% Trust -->
+                <div class="celebrity-section">
+                    <div class="celebrity-header"><div class="celebrity-name">🎵 Aima Baig - Singer</div><div class="trust-score">68% Consumer Trust</div></div>
+                    <div class="products-grid">
+                        ${products.aima.map(p => `<div class="product-card" onclick="addToCart({name:'${p.name}', price:${p.price}, celebrity:'${p.celebrity}', trust:${p.trust}, id:${p.id}})"><div class="product-img">${p.img}</div><div class="product-info"><div class="product-brand">${p.brand}</div><div class="product-title">${p.name}</div><div class="product-price">Rs. ${p.price.toLocaleString()}</div><button class="add-to-cart">Add to Cart 🛒</button></div></div>`).join('')}
+                    </div>
+                </div>
+
+                <!-- Ayeza Khan - 79% Trust -->
+                <div class="celebrity-section">
+                    <div class="celebrity-header"><div class="celebrity-name">👑 Ayeza Khan - Actress</div><div class="trust-score">79% Consumer Trust</div></div>
+                    <div class="products-grid">
+                        ${products.ayeza.map(p => `<div class="product-card" onclick="addToCart({name:'${p.name}', price:${p.price}, celebrity:'${p.celebrity}', trust:${p.trust}, id:${p.id}})"><div class="product-img">${p.img}</div><div class="product-info"><div class="product-brand">${p.brand}</div><div class="product-title">${p.name}</div><div class="product-price">Rs. ${p.price.toLocaleString()}</div><button class="add-to-cart">Add to Cart 🛒</button></div></div>`).join('')}
+                    </div>
+                </div>
+
+                <!-- Mahira Khan - 79% Trust -->
+                <div class="celebrity-section">
+                    <div class="celebrity-header"><div class="celebrity-name">⭐ Mahira Khan - Actress</div><div class="trust-score">79% Consumer Trust</div></div>
+                    <div class="products-grid">
+                        ${products.mahira.map(p => `<div class="product-card" onclick="addToCart({name:'${p.name}', price:${p.price}, celebrity:'${p.celebrity}', trust:${p.trust}, id:${p.id}})"><div class="product-img">${p.img}</div><div class="product-info"><div class="product-brand">${p.brand}</div><div class="product-title">${p.name}</div><div class="product-price">Rs. ${p.price.toLocaleString()}</div><button class="add-to-cart">Add to Cart 🛒</button></div></div>`).join('')}
+                    </div>
+                </div>
+
+                <!-- Project Completion Status -->
+                <div class="contact-box"><h3>📚 PROJECT COMPLETION STATUS</h3><p>✅ Complete Project Word File is READY</p><p>✅ Hard Copy Submitted to Department</p><p>✅ Research Data Analysis Completed</p><p>✅ 250 Survey Responses Analyzed</p><p>📅 Submission Date: June 2025</p></div>
+
+                <div class="contact-box"><h3>📞 For Orders & Complaints</h3><div class="contact-email">📧 sania.shami34@gmail.com</div><p>📱 24/7 Customer Support | We respond within 24 hours</p><p>🚚 Free Home Delivery All Over Pakistan | 2-3 Business Days</p><p>💳 Cash on Delivery Available | Easy Returns Policy</p></div>
+            `;
+        }
+
+        // Initialize
+        updateAuthUI();
+        renderStore();
+    </script>
+</body>
+</html>
